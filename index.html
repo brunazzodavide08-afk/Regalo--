@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generatore Idee Regalo - Categorie & Sottocategorie</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Generatore di Idee Regalo</h1>
+      <p>Descrivi la persona e seleziona una o più categorie e sottocategorie di occasioni.</p>
+    </header>
+
+    <form id="gift-form" class="card">
+      <div class="field">
+        <label for="api-key">Chiave API Gemini</label>
+        <input
+          type="password"
+          id="api-key"
+          placeholder="Inserisci la tua API key (es. AIza...)"
+          required
+        />
+        <small class="hint">
+          Salvata solo nella sessione corrente del browser. Non caricarla mai su GitHub.
+        </small>
+      </div>
+
+      <div class="field">
+        <label for="person-desc">Descrizione della persona</label>
+        <textarea
+          id="person-desc"
+          rows="4"
+          placeholder="Es. Ha 10 anni, ama i dinosauri, il disegno e le costruzioni; oppure: ha 35 anni, suona la chitarra e adora viaggiare in treno..."
+          required
+        ></textarea>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="category-select">1. Scegli la categoria</label>
+          <select id="category-select"></select>
+        </div>
+
+        <div class="field">
+          <label for="budget">Budget (opzionale)</label>
+          <select id="budget">
+            <option value="Qualsiasi">Qualsiasi</option>
+            <option value="Economico (fino a 25€)">Economico (fino a 25€)</option>
+            <option value="Medio (25€ - 70€)">Medio (25€ - 70€)</option>
+            <option value="Generoso (oltre 70€)">Generoso (oltre 70€)</option>
+            <option value="Fai-da-te / Esperienza">Fai-da-te / Esperienza</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="subcat-header">
+          <label for="subcategory-select">
+            2. Sottocategorie (scelta multipla - tieni premuto Ctrl/Cmd o clicca)
+          </label>
+          <div class="subcat-actions">
+            <button type="button" id="select-all-btn" class="btn-link">Seleziona tutte</button>
+            <button type="button" id="clear-subcats-btn" class="btn-link">Pulisci</button>
+          </div>
+        </div>
+        <select id="subcategory-select" multiple size="8"></select>
+        <small class="hint">
+          Puoi selezionare più sottocategorie nella stessa categoria oppure aggiungere selezioni da più categorie qui sotto.
+        </small>
+      </div>
+
+      <div class="field">
+        <label>Occasioni selezionate</label>
+        <div id="selected-tags" class="tags-box">
+          <span class="empty-tags">Nessuna occasione selezionata al momento.</span>
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-primary">
+        Genera idee regalo
+      </button>
+    </form>
+
+    <section id="status-box" class="status hidden" aria-live="polite"></section>
+    <section id="results" class="results"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
