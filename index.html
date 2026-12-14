@@ -3,89 +3,220 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Generatore Idee Regalo - Categorie & Sottocategorie</title>
+  <title>GiftAtelier — Idee Regalo Su Misura</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="container">
-    <header class="header">
-      <h1>Generatore di Idee Regalo</h1>
-      <p>Descrivi la persona e seleziona una o più categorie e sottocategorie di occasioni.</p>
-    </header>
+  <div class="bg-decoration" aria-hidden="true"></div>
 
-    <form id="gift-form" class="card">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">✦</span>
+        <div>
+          <span class="brand-name">GiftAtelier</span>
+          <span class="brand-sub">Collezione Regali Curata</span>
+        </div>
+      </div>
+
+      <button type="button" id="open-creator-btn" class="btn-ghost">
+        🔒 Area Creatore
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="pill">Idee selezionate per ogni momento</span>
+      <h1>Trova il regalo perfetto, senza stress.</h1>
+      <p>
+        Racconta chi riceverà il dono e seleziona una o più ricorrenze: filtreremo per te gli articoli più adatti.
+      </p>
+    </section>
+
+    <!-- FORM DI RICERCA UTENTE -->
+    <form id="search-form" class="card glass-card">
       <div class="field">
-        <label for="api-key">Chiave API Gemini</label>
-        <input
-          type="password"
-          id="api-key"
-          placeholder="Inserisci la tua API key (es. AIza...)"
-          required
-        />
+        <label for="person-desc">Chi è la persona? Descrivi passioni, stile e interessi</label>
+        <textarea
+          id="person-desc"
+          rows="3"
+          placeholder="Es. Ama leggere gialli, bere caffè specialty, fare trekking in montagna e gli accessori minimalisti..."
+        ></textarea>
         <small class="hint">
-          Salvata solo nella sessione corrente del browser. Non caricarla mai su GitHub.
+          Più dettagli inserisci (hobby, gusti, stile), più i suggerimenti saranno mirati.
         </small>
       </div>
 
-      <div class="field">
-        <label for="person-desc">Descrizione della persona</label>
-        <textarea
-          id="person-desc"
-          rows="4"
-          placeholder="Es. Ha 10 anni, ama i dinosauri, il disegno e le costruzioni; oppure: ha 35 anni, suona la chitarra e adora viaggiare in treno..."
-          required
-        ></textarea>
-      </div>
-
-      <div class="row">
+      <div class="grid-2">
         <div class="field">
-          <label for="category-select">1. Scegli la categoria</label>
+          <label for="category-select">1. Categoria dell'occasione</label>
           <select id="category-select"></select>
         </div>
 
         <div class="field">
-          <label for="budget">Budget (opzionale)</label>
-          <select id="budget">
-            <option value="Qualsiasi">Qualsiasi</option>
-            <option value="Economico (fino a 25€)">Economico (fino a 25€)</option>
-            <option value="Medio (25€ - 70€)">Medio (25€ - 70€)</option>
-            <option value="Generoso (oltre 70€)">Generoso (oltre 70€)</option>
-            <option value="Fai-da-te / Esperienza">Fai-da-te / Esperienza</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="subcat-header">
-          <label for="subcategory-select">
-            2. Sottocategorie (scelta multipla - tieni premuto Ctrl/Cmd o clicca)
-          </label>
-          <div class="subcat-actions">
-            <button type="button" id="select-all-btn" class="btn-link">Seleziona tutte</button>
-            <button type="button" id="clear-subcats-btn" class="btn-link">Pulisci</button>
+          <div class="subcat-header">
+            <label for="subcategory-select">2. Sottocategorie (scelta multipla)</label>
+            <div class="subcat-actions">
+              <button type="button" id="select-all-btn" class="btn-link">Tutte</button>
+              <button type="button" id="clear-subcats-btn" class="btn-link">Pulisci</button>
+            </div>
           </div>
+          <select id="subcategory-select" multiple size="6"></select>
         </div>
-        <select id="subcategory-select" multiple size="8"></select>
-        <small class="hint">
-          Puoi selezionare più sottocategorie nella stessa categoria oppure aggiungere selezioni da più categorie qui sotto.
-        </small>
       </div>
 
       <div class="field">
         <label>Occasioni selezionate</label>
         <div id="selected-tags" class="tags-box">
-          <span class="empty-tags">Nessuna occasione selezionata al momento.</span>
+          <span class="empty-tags">Nessuna occasione selezionata (verranno mostrati tutti gli articoli).</span>
         </div>
       </div>
 
-      <button type="submit" id="submit-btn" class="btn-primary">
-        Genera idee regalo
-      </button>
+      <div class="form-footer">
+        <button type="submit" class="btn-primary">
+          Scopri le idee regalo ✨
+        </button>
+        <button type="button" id="reset-search-btn" class="btn-secondary">
+          Azzera filtri
+        </button>
+      </div>
     </form>
 
-    <section id="status-box" class="status hidden" aria-live="polite"></section>
-    <section id="results" class="results"></section>
+    <!-- PANNELLO CREATORE (NASCOSTO FINO A SBLOCCO PIN) -->
+    <section id="creator-panel" class="card creator-card hidden">
+      <div class="creator-header">
+        <div>
+          <span class="creator-badge">Modalità Creatore Attiva</span>
+          <h2>Gestione Catalogo Amazon</h2>
+          <p>Aggiungi nuovi articoli collegati alle categorie e sottocategorie.</p>
+        </div>
+        <div class="creator-top-actions">
+          <button type="button" id="copy-json-btn" class="btn-secondary btn-sm">
+            📋 Copia catalogo JSON
+          </button>
+          <button type="button" id="lock-creator-btn" class="btn-ghost btn-sm">
+            Chiudi Area Creatore
+          </button>
+        </div>
+      </div>
+
+      <form id="creator-form" class="creator-form">
+        <div class="grid-2">
+          <div class="field">
+            <label for="item-title">Titolo del prodotto *</label>
+            <input type="text" id="item-title" placeholder="Es. Macinacaffè manuale in acciaio" required />
+          </div>
+
+          <div class="field">
+            <label for="item-link">Link Amazon *</label>
+            <input type="url" id="item-link" placeholder="https://www.amazon.it/dp/..." required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="item-price">Prezzo indicativo (opzionale)</label>
+            <input type="text" id="item-price" placeholder="Es. 39,90 €" />
+          </div>
+
+          <div class="field">
+            <label for="item-image">URL Immagine prodotto (opzionale)</label>
+            <input type="url" id="item-image" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="item-keywords">Parole chiave / Interessi abbinati (separati da virgola) *</label>
+          <input
+            type="text"
+            id="item-keywords"
+            placeholder="Es. caffè, cucina, colazione, design, casa, viaggi"
+            required
+          />
+          <small class="hint">
+            Servono per abbinare questo regalo alla descrizione inserita dall'utente.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="item-desc">Breve descrizione del regalo *</label>
+          <textarea
+            id="item-desc"
+            rows="2"
+            placeholder="Es. Perfetto per chi ama iniziare la giornata con un caffè macinato fresco ovunque si trovi."
+            required
+          ></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="creator-cat-select">Categoria per questo articolo</label>
+            <select id="creator-cat-select"></select>
+          </div>
+
+          <div class="field">
+            <div class="subcat-header">
+              <label for="creator-subcat-select">Sottocategorie associate *</label>
+              <button type="button" id="creator-select-all" class="btn-link">Tutte</button>
+            </div>
+            <select id="creator-subcat-select" multiple size="5"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Occasioni assegnate a questo articolo</label>
+          <div id="creator-selected-tags" class="tags-box">
+            <span class="empty-tags">Seleziona almeno una sottocategoria sopra.</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          + Aggiungi articolo al catalogo
+        </button>
+      </form>
+
+      <div id="creator-feedback" class="feedback hidden"></div>
+    </section>
+
+    <!-- RISULTATI -->
+    <section class="results-section">
+      <div class="results-header">
+        <h2 id="results-title">Idee regalo consigliate</h2>
+        <span id="results-count" class="count-pill">0 articoli</span>
+      </div>
+      <div id="results" class="results-grid"></div>
+    </section>
   </main>
+
+  <!-- MODALE INSERIMENTO PIN -->
+  <div id="pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="modal-card">
+      <h3 id="pin-modal-title">Accesso Creatore</h3>
+      <p>Inserisci il PIN numerico per gestire gli articoli Amazon.</p>
+      <form id="pin-form">
+        <input
+          type="password"
+          id="pin-input"
+          inputmode="numeric"
+          placeholder="Inserisci PIN..."
+          autocomplete="off"
+          required
+        />
+        <p id="pin-error" class="pin-error hidden">PIN non corretto. Riprova.</p>
+        <div class="modal-actions">
+          <button type="button" id="close-pin-modal" class="btn-secondary">Annulla</button>
+          <button type="submit" class="btn-primary">Sblocca</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
